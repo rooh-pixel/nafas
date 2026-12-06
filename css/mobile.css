@@ -1,0 +1,109 @@
+/* ==========================================================================
+   mobile.css — Phone polish (Mobile Phase M1)
+   Loaded LAST. Pure additive overrides: no markup, state or copy changes.
+   Goals: notch/home-bar safe areas, thumb-sized targets, readable labels,
+   cheaper blur on phone GPUs, tactile press feedback on touch.
+   ========================================================================== */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  /* No pull-to-refresh / rubber-band mid-experience */
+  overscroll-behavior-y: none;
+}
+
+body {
+  /* Kill double-tap zoom delay; pan and pinch stay available. */
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ----- Safe areas (notch, dynamic island, home indicator, landscape cutouts) ----- */
+
+@media (max-width: 63.99rem) {
+  .scene {
+    padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  }
+
+  .scene[data-scene="intro"] {
+    padding-top: max(clamp(3rem, 8vh, 6rem), calc(env(safe-area-inset-top, 0px) + 2rem));
+  }
+
+  .site-footer {
+    padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+    padding-bottom: calc(var(--s-7) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ----- Phones ----- */
+
+@media (max-width: 30rem) {
+  :root {
+    /* 11.5px labels were hard to read on a phone */
+    --fs-label: 0.78rem;
+    --fs-sm: 0.9rem;
+  }
+
+  .act-label {
+    letter-spacing: 0.12em;
+  }
+
+  /* Thumb-sized: 48px+ everywhere, even the quiet buttons and the scroll cue */
+  .btn--quiet {
+    min-height: 48px;
+  }
+
+  .alert-panel__scroll {
+    min-height: 48px;
+    padding-inline: var(--s-3);
+  }
+
+  .choices .btn {
+    min-height: 52px;
+  }
+
+  .invite__actions .btn {
+    width: min(100%, 20rem);
+  }
+
+  /* "FORGIVENESS PROTOCOL · 00 / 05" must stay on one line, counter intact */
+  .protocol__head {
+    flex-wrap: nowrap;
+    justify-content: center;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .protocol__step {
+    white-space: nowrap;
+  }
+}
+
+/* ----- Phone-class GPUs: cheaper glass ----- */
+
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  .glass {
+    -webkit-backdrop-filter: blur(8px) saturate(1.05);
+    backdrop-filter: blur(8px) saturate(1.05);
+  }
+}
+
+/* ----- Touch: pressed state instead of hover ----- */
+
+@media (hover: none) {
+  .btn:active {
+    filter: brightness(1.12);
+  }
+
+  .btn--ghost:active,
+  .btn--quiet:active {
+    border-color: rgba(231, 204, 160, 0.5);
+    color: var(--ivory);
+  }
+}

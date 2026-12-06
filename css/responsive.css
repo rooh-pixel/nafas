@@ -1,0 +1,151 @@
+/* ==========================================================================
+   responsive.css — Mobile-first breakpoints
+   Tested widths: 360 · 390 · 430 · 768 · 1024 · 1440
+   ========================================================================== */
+
+/* ----- Base is mobile. Smallest phones (360px and up) ----- */
+
+@media (max-width: 22.5rem) {
+  :root {
+    --gutter: 1rem;
+  }
+
+  .alert-panel,
+  .protocol {
+    padding: 1.35rem;
+    border-radius: var(--r-lg);
+  }
+
+  .evidence-card {
+    padding: 1.15rem;
+  }
+
+  .choices {
+    gap: var(--s-2);
+  }
+
+  .btn {
+    --btn-pad-x: 1.25rem;
+  }
+}
+
+/* ----- Phones: keep buttons stacked so they never overflow while scaling ----- */
+
+@media (max-width: 30rem) {
+  .choices {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .choices .btn {
+    width: min(100%, 20rem);
+  }
+
+  /* The growing "Yes" keeps its tap area but is not pinned to full width */
+  #choice-yes {
+    width: auto;
+    min-width: 11rem;
+    max-width: 100%;
+  }
+
+  #choice-no {
+    font-size: 0.92rem;
+  }
+}
+
+/* ----- Tablet and up: evidence cards side by side ----- */
+
+@media (min-width: 48rem) {
+  .evidence-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-5);
+    align-items: stretch;
+  }
+
+  .evidence-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .evidence-card__quote {
+    font-size: 1.2rem;
+  }
+
+  .phone-stage {
+    --phone-w: min(46vw, 19rem);
+  }
+
+  .choices {
+    gap: var(--s-4) var(--s-6);
+  }
+}
+
+/* ----- Desktop ----- */
+
+@media (min-width: 64rem) {
+  .scene {
+    padding-inline: clamp(3rem, 6vw, 6rem);
+  }
+
+  .evidence-card {
+    padding: var(--s-6);
+  }
+
+  .evidence-card__quote {
+    font-size: 1.35rem;
+  }
+
+  .phone-stage {
+    --phone-w: 20rem;
+  }
+
+  .alert-panel {
+    padding: 3.5rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  :root {
+    --content-max: 68rem;
+  }
+}
+
+/* ----- Short viewports (landscape phones) ----- */
+
+@media (max-height: 34rem) and (orientation: landscape) {
+  .scene {
+    min-height: auto;
+    padding-block: 3.5rem;
+  }
+
+  .phone-stage {
+    --phone-w: min(32vh, 14rem);
+  }
+}
+
+/* ----- Touch devices: no hover tilt fighting with taps ----- */
+
+@media (hover: none) {
+  .phone:hover {
+    transform: none;
+  }
+
+  .evidence-card:hover {
+    border-color: rgba(244, 239, 230, 0.1);
+  }
+}
+
+/* ----- Print: keep it readable if anyone prints the joke ----- */
+
+@media print {
+  .ambient,
+  .burst,
+  .typewriter__caret {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

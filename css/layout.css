@@ -1,0 +1,249 @@
+/* ==========================================================================
+   layout.css — Page shell, scenes, ambient background
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Scene changes scroll explicitly; native smooth scrolling would fight the
+     scripted transitions and can stall mid-page. */
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg-950);
+  color: var(--ivory);
+  font-family: var(--font-fa);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scroll lock is only active while a scene is transitioning between acts.
+   The page itself always stays scrollable. */
+body.is-busy {
+  cursor: progress;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--gold-300);
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  color: var(--gold-400);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 90;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--r-pill);
+  background: var(--gold-500);
+  color: #0b0b0f;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top var(--dur-base) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Ambient background (CSS fallback + base lighting) ---------- */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(198, 164, 106, calc(0.05 + 0.22 * var(--mood-warmth))), transparent 62%),
+    radial-gradient(90% 60% at 12% 105%, rgba(185, 106, 85, calc(0.04 + 0.1 * var(--mood-alert))), transparent 70%),
+    radial-gradient(80% 60% at 88% 20%, rgba(198, 164, 106, 0.05), transparent 60%),
+    linear-gradient(180deg, var(--bg-950) 0%, #0b0c11 48%, #08090c 100%);
+  transition: background 900ms var(--ease-out);
+}
+
+.ambient::after {
+  /* soft vignette + grain for cinematic depth */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(closest-side at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  mix-blend-mode: normal;
+  opacity: 0.9;
+}
+
+/* Gold dust that lives in CSS until the 3D layer owns particles */
+.ambient__dust {
+  position: absolute;
+  inset: -10%;
+  background-image:
+    radial-gradient(circle, rgba(231, 204, 160, 0.55) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(198, 164, 106, 0.4) 0 1px, transparent 1.5px);
+  background-size: 220px 220px, 340px 340px;
+  background-position: 0 0, 90px 140px;
+  opacity: 0.35;
+  animation: dust-drift 46s linear infinite;
+}
+
+@keyframes dust-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-220px, -220px, 0); }
+}
+
+/* ---------- Page shell ---------- */
+
+.experience {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--scene-min-h);
+  padding: clamp(4.5rem, 12vh, 7rem) var(--gutter);
+  padding-bottom: clamp(4rem, 10vh, 6rem);
+}
+
+.scene__inner {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-5);
+}
+
+.scene[data-scene="intro"] {
+  justify-content: center;
+  padding-block: clamp(3rem, 8vh, 6rem);
+}
+
+.scene[data-scene="evidence"] {
+  gap: var(--s-6);
+}
+
+.scene[data-scene="forgiveness"] {
+  padding-block: clamp(3rem, 8vh, 6rem);
+}
+
+.scene[data-scene="instagram"] {
+  padding-block: clamp(3.5rem, 9vh, 6rem);
+}
+
+/* Act label: the small technical caption above each scene */
+.act-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  direction: ltr;
+}
+
+.act-label::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--gold-500);
+  opacity: 0.7;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  position: relative;
+  z-index: 1;
+  padding: var(--s-6) var(--gutter) var(--s-7);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.site-footer__line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+
+.site-footer a {
+  color: var(--muted);
+}
+
+.site-footer a:hover {
+  color: var(--gold-300);
+}
+
+/* ---------- Mixed-direction lines ---------- */
+
+/* Latin technical lines inside an RTL flow: keep them LTR and centred */
+.ltr-line {
+  display: block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  letter-spacing: 0.04em;
+}
+
+.alert-panel__title[dir="ltr"],
+.success-title[dir="ltr"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.alert-panel__kicker,
+.error-banner,
+.success-badge,
+.act-label,
+.invite__handle {
+  unicode-bidi: isolate;
+}

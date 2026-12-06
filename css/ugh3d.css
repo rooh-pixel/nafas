@@ -1,0 +1,59 @@
+/* ==========================================================================
+   ugh3d.css — Three.js canvas layer (namespaced .ugh3d-*).
+   The canvas sits above the CSS .ambient background (z-index 0, later in the
+   DOM) and below the experience (z-index 1). It never takes pointer events.
+   ========================================================================== */
+
+.ugh3d-layer {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh; /* large viewport: no canvas resize when the mobile URL bar toggles */
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out, ease);
+}
+
+.ugh3d-layer.is-ready {
+  opacity: 1;
+}
+
+.ugh3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* WebGL running: the 3D particles replace the CSS dust. */
+html.ugh3d-active .ambient__dust {
+  display: none;
+}
+
+/* Failed / unavailable / disposed: CSS background and dust stay as the visual. */
+html.ugh3d-fallback .ugh3d-layer {
+  display: none;
+}
+
+/* Context lost (GPU reset): hide the frozen canvas, bring the CSS dust back. */
+html.ugh3d-context-lost .ugh3d-layer {
+  display: none;
+}
+
+html.ugh3d-context-lost .ambient__dust {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ugh3d-layer {
+    transition: none;
+  }
+}
+
+@media print {
+  .ugh3d-layer {
+    display: none !important;
+  }
+}

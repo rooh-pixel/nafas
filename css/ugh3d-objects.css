@@ -1,0 +1,209 @@
+/* ==========================================================================
+   ugh3d-objects.css — Phase 03: the DOM that rides on the 3D objects.
+   Everything here is either an overlay placed by js/three/overlay-anchor.js
+   (matrix in px, no CSS transform of its own) or the page's own phone, which
+   stops being a CSS mock-up once the real 3D device is behind it.
+   ========================================================================== */
+
+/* ---------- Overlay host: a fixed, inert layer above the canvas ---------- */
+.ugh3d-overlays {
+  position: fixed;
+  inset: 0;
+  z-index: 1; /* above .ugh3d-layer (0), below .experience (2) */
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.ugh3d-overlays > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+/* ---------- Evidence card overlay: the readable text on the 3D card ----- */
+.ugh3d-card-overlay {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4.5%;
+  padding: 8% 9%;
+  direction: rtl;
+  background: transparent;
+  border-radius: 12px;
+  pointer-events: none;
+  backface-visibility: hidden;
+  contain: layout style paint;
+}
+
+.ugh3d-card-overlay__quote {
+  font-family: var(--font-fa);
+  font-weight: 700;
+  font-size: clamp(15px, 1.75vw, 23px);
+  line-height: 1.35;
+  color: var(--ivory);
+  text-align: right;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.ugh3d-card-overlay--alert .ugh3d-card-overlay__quote {
+  color: #f7e6df;
+}
+
+.ugh3d-card-overlay__rule {
+  position: absolute;
+  inset-inline: 9%;
+  top: 26%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(231, 204, 160, 0.42), transparent);
+}
+
+.ugh3d-card-overlay__meta {
+  position: absolute;
+  inset-inline-start: 9%;
+  bottom: 8%;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.78vw, 11px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 230, 0.5);
+  direction: ltr;
+}
+
+/* ---------- Phone screen overlay: the real link, on the real device ----- */
+.ugh3d-phone-screen {
+  overflow: hidden;
+  border-radius: 26px; /* matches the 3D glass' rounded corners */
+  pointer-events: auto; /* the screen is the only part that takes the pointer */
+  touch-action: none; /* this is a dedicated 3D manipulation surface; page scroll remains available outside it */
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  contain: layout paint;
+}
+
+.ugh3d-phone-screen:active {
+  cursor: grabbing;
+}
+
+/* The page's phone becomes the contents of the 3D screen: drop the CSS mock-up body. */
+.phone.is-3d {
+  visibility: hidden;
+}
+
+.ugh3d-phone-screen .phone.is-3d {
+  visibility: visible;
+}
+
+html.ugh3d-phone-on .phone {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+}
+
+html.ugh3d-phone-on .phone::before,
+html.ugh3d-phone-on .phone::after {
+  content: none;
+  display: none;
+}
+
+html.ugh3d-phone-on .phone:hover,
+html.ugh3d-phone-on .phone:focus-visible,
+html.ugh3d-phone-on .phone:active {
+  transform: none;
+  box-shadow: none;
+}
+
+html.ugh3d-phone-on .phone__screen {
+  border-radius: 0;
+  transform: none;
+  background: #05060a;
+}
+
+html.ugh3d-phone-on .phone__shot {
+  border-radius: 0;
+}
+
+html.ugh3d-phone-on .phone__glare {
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.02) 16%,
+    transparent 32%,
+    transparent 78%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}
+
+/* While the 3D device holds the phone, the page reserves the room it used to take. */
+html.ugh3d-phone-on .phone-stage {
+  perspective: none;
+}
+
+html.ugh3d-phone-on .phone-stage::before {
+  opacity: 0;
+}
+
+/* A quiet hint under the device: it can be turned. */
+.ugh3d-phone-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -1.9rem;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 230, 0.42);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Reduced motion / fallback: no overlays at all ---------------- */
+html.ugh3d-fallback .ugh3d-overlays,
+html.ugh3d-context-lost .ugh3d-overlays {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ugh3d-overlays > * {
+    will-change: auto;
+  }
+}
+
+@media print {
+  .ugh3d-overlays {
+    display: none !important;
+  }
+}
+
+/* ---------- The page's card list hands over to the 3D cards ---------------
+   The three <li> cards stay in the document (they are the accessible copy the
+   DOM overlays read from), but while the 3D cards are flying the printed
+   list would be a second, flat copy of the same thing on screen. So the list
+   fades out and keeps its space; the 3D cards carry the words. */
+html.ugh3d-cards-on .scene[data-scene="evidence"] .evidence-grid {
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+  pointer-events: none;
+}
+
+html.ugh3d-cards-on .scene[data-scene="evidence"] .evidence-grid .evidence-card {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the accessible DOM cards visible when motion/3D hand-off is disabled. */
+  html.ugh3d-cards-on .scene[data-scene="evidence"] .evidence-grid {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

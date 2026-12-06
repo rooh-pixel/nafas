@@ -1,0 +1,91 @@
+/* ==========================================================================
+   tokens.css — Design tokens
+   Operation: Un-Ghahr · Agent A base implementation
+   Palette and scale come from docs/07-DESIGN-SYSTEM.md.
+   ========================================================================== */
+
+:root {
+  /* Colour — from the design system */
+  --bg-950: #090a0e;
+  --bg-900: #11131a;
+  --bg-850: #16181f;
+  --panel: rgba(25, 27, 35, 0.76);
+  --panel-strong: rgba(20, 22, 29, 0.9);
+  --gold-500: #c6a46a;
+  --gold-400: #d5b884;
+  --gold-300: #e7cca0;
+  --ivory: #f4efe6;
+  --muted: #a6a4a0;
+  --muted-dim: #7d7c79;
+  --alert: #b96a55;
+
+  /* Derived */
+  --gold-soft: rgba(198, 164, 106, 0.16);
+  --gold-line: rgba(231, 204, 160, 0.22);
+  --gold-glow: rgba(198, 164, 106, 0.28);
+  --ivory-80: rgba(244, 239, 230, 0.8);
+  --ivory-60: rgba(244, 239, 230, 0.6);
+  --alert-soft: rgba(185, 106, 85, 0.16);
+
+  /* Space scale (4 8 12 16 24 32 48 64) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+
+  /* Type */
+  --font-fa: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --fs-label: 0.72rem;
+  --fs-sm: 0.85rem;
+  --fs-body: 1rem;
+  --fs-lead: 1.125rem;
+  --fs-h3: clamp(1.15rem, 1rem + 1.2vw, 1.5rem);
+  --fs-h2: clamp(1.6rem, 1.2rem + 2.6vw, 2.5rem);
+  --fs-h1: clamp(2.1rem, 1.4rem + 4.4vw, 4rem);
+  --lh-tight: 1.2;
+  --lh-body: 1.75;
+
+  /* Radii */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-soft: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --shadow-panel: 0 32px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 0.84, 0.28, 1);
+  --ease-in-out: cubic-bezier(0.65, 0.05, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 620ms;
+
+  /* Layout */
+  --content-max: 62rem;
+  --text-max: 34ch;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --scene-min-h: 100svh;
+
+  /* Live values written by JS (ambient scene mood) */
+  --mood-warmth: 0;
+  --mood-alert: 0;
+  --mood-tension: 0;
+  --yes-scale: 1;
+  --no-scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}

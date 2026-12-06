@@ -1,0 +1,209 @@
+/* ==========================================================================
+   scenes.css — Scene-level motion, reveal states, act transitions
+   Everything here is opacity/transform only. GSAP may take over the same
+   properties via inline styles; CSS transitions are suspended then (see
+   html.js-anim) so the two never fight.
+   ========================================================================== */
+
+/* ---------- Reveal system ---------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 760ms var(--ease-out),
+    transform 760ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal="fade"] {
+  transform: none;
+}
+
+[data-reveal="scale"] {
+  transform: scale(0.94);
+}
+
+[data-reveal="left"] {
+  transform: translate3d(28px, 0, 0);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* When GSAP drives reveals, hand it the properties completely */
+html.js-anim [data-reveal] {
+  transition: none;
+}
+
+/* ---------- Scene 01 ---------- */
+
+.scene[data-scene="intro"] .scene__inner {
+  gap: var(--s-6);
+}
+
+.alert-panel {
+  transform: translate3d(0, 0, 0);
+}
+
+.alert-panel__kicker {
+  position: relative;
+}
+
+/* thin scan line that sweeps the panel on entry */
+.alert-panel::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(231, 204, 160, 0.65), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.alert-panel.is-revealed::after {
+  animation: scan-sweep 1.8s var(--ease-out) 200ms 1 both;
+}
+
+@keyframes scan-sweep {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(360px); }
+}
+
+/* ---------- Scene 02 ---------- */
+
+.scene[data-scene="evidence"] .scene__inner {
+  gap: var(--s-6);
+}
+
+.evidence-card[data-reveal] {
+  transform: translate3d(0, 40px, -80px) rotateX(6deg);
+}
+
+.evidence-card[data-reveal].is-revealed {
+  transform: none;
+}
+
+.error-banner[data-reveal] {
+  transform: translate3d(0, 16px, 0) scale(0.98);
+}
+
+.error-banner[data-reveal].is-revealed {
+  transform: none;
+}
+
+/* ---------- Scene 03 ---------- */
+
+.scene[data-scene="forgiveness"] .scene__inner {
+  gap: var(--s-4);
+}
+
+.protocol__ambient-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 0%, rgba(231, 204, 160, 0.16), transparent 70%);
+  opacity: calc(0.35 + 0.65 * var(--mood-tension));
+  transition: opacity 700ms var(--ease-out);
+}
+
+/* ---------- Scene 04 ---------- */
+
+.scene[data-scene="instagram"] .scene__inner {
+  gap: var(--s-5);
+}
+
+/* warm-light takeover after forgiveness */
+.experience[data-act="success"] .ambient {
+  background:
+    radial-gradient(110% 80% at 50% 0%, rgba(231, 204, 160, 0.34), transparent 64%),
+    radial-gradient(80% 60% at 15% 100%, rgba(198, 164, 106, 0.22), transparent 70%),
+    radial-gradient(70% 60% at 85% 25%, rgba(244, 239, 230, 0.12), transparent 60%),
+    linear-gradient(180deg, #15130f 0%, #0d0c0b 60%, #08090c 100%);
+}
+
+.experience[data-act="success"] .ambient__dust {
+  opacity: 0.5;
+}
+
+/* ---------- Gold particle burst (CSS, no library) ---------- */
+
+.burst {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.burst__spark {
+  position: absolute;
+  top: var(--y, 50%);
+  left: var(--x, 50%);
+  width: var(--size, 6px);
+  height: var(--size, 6px);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold-300), var(--gold-500) 60%, transparent 72%);
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.4);
+  animation: spark-fly var(--dur, 1200ms) var(--ease-out) var(--delay, 0ms) forwards;
+  box-shadow: 0 0 12px rgba(231, 204, 160, 0.7);
+}
+
+@keyframes spark-fly {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.3);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -160px)), 0) scale(var(--grow, 1));
+  }
+}
+
+/* ---------- Scene focus: dim the rest while an act is active ---------- */
+
+.scene.is-dimmed .scene__inner {
+  opacity: 0.35;
+  filter: saturate(0.7);
+  transition: opacity 500ms var(--ease-out), filter 500ms var(--ease-out);
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ambient__dust,
+  .sys-indicator__dot,
+  .alert-panel__scroll span,
+  .typewriter__caret,
+  .alert-panel.is-revealed::after {
+    animation: none !important;
+  }
+
+  .burst__spark {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .phone {
+    transition: none;
+  }
+}

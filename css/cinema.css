@@ -1,0 +1,480 @@
+/* ==========================================================================
+   cinema.css — Cinematic layer for the DOM (companion of js/cinema.js)
+
+   Rules of this file:
+   - presentation only; no layout is changed, nothing here is required to
+     read the story
+   - html.cine-on (set in <head>) is the single switch; it is never set when
+     the visitor prefers reduced motion
+   - individual transform-like properties (translate / scale) are used where
+     the view layer already owns `transform`
+   ========================================================================== */
+
+@property --wipe {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: -0.15;
+}
+
+/* ---------- Letterbox curtain + flash + flare ---------- */
+
+.cine {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+
+html.cine-on .cine {
+  display: block;
+}
+
+.cine__bar {
+  position: absolute;
+  inset-inline: 0;
+  height: 50.5vh;
+  background: #030304;
+  transform: scaleY(1);
+  transition: transform var(--cine-dur, 900ms) cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.cine__bar--top {
+  top: 0;
+  transform-origin: 50% 0;
+}
+
+.cine__bar--bottom {
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+
+/* open: the picture is fully visible */
+html.cine-on.cine-open .cine__bar {
+  transform: scaleY(0);
+}
+
+/* tense: bars close in a little more with every refusal */
+html.cine-on.cine-open.cine-tense .cine__bar {
+  transform: scaleY(calc((2.2 + 4.8 * var(--mood-tension, 0)) / 50.5));
+}
+
+html.cine-opening .cine__bar {
+  --cine-dur: 1700ms;
+}
+
+html.cine-closing .cine__bar {
+  --cine-dur: 650ms;
+}
+
+/* Fail-safe: if the script never opens the curtain, open it from CSS. */
+html.cine-on:not(.cine-open) .cine__bar {
+  animation: cine-failsafe 1ms linear 3.5s forwards;
+}
+
+@keyframes cine-failsafe {
+  to { transform: scaleY(0); }
+}
+
+.cine__flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  display: none;
+  background: radial-gradient(
+    60% 55% at var(--fx, 50%) var(--fy, 50%),
+    rgba(255, 240, 205, 0.85),
+    rgba(231, 204, 160, 0.25) 45%,
+    transparent 75%
+  );
+}
+
+html.cine-flash .cine__flash,
+html.cine-flash .cine__flare {
+  display: block;
+}
+
+html.cine-flash .cine__flash {
+  animation: cine-flash 1400ms var(--ease-out) both;
+}
+
+@keyframes cine-flash {
+  0% { opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* anamorphic streak */
+.cine__flare {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: var(--flare-y, 50%);
+  height: 2px;
+  margin-top: -1px;
+  opacity: 0;
+  display: none;
+  transform: scaleX(0);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(231, 204, 160, 0) 8%,
+    rgba(255, 236, 190, 0.95) 50%,
+    rgba(231, 204, 160, 0) 92%,
+    transparent
+  );
+  box-shadow: 0 0 18px 4px rgba(231, 204, 160, 0.55), 0 0 80px 14px rgba(198, 164, 106, 0.25);
+}
+
+html.cine-flash .cine__flare {
+  animation: cine-flare 1700ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+@keyframes cine-flare {
+  0% { opacity: 0; transform: scaleX(0); }
+  18% { opacity: 1; }
+  60% { opacity: 0.9; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.05); }
+}
+
+/* ---------- Light that follows the cursor ---------- */
+
+.ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    520px circle at var(--px, 50%) var(--py, 40%),
+    rgba(231, 204, 160, 0.075),
+    transparent 70%
+  );
+  opacity: var(--light-on, 0);
+  transition: opacity 700ms var(--ease-out);
+}
+
+/* ---------- Decode (scramble) glyphs ---------- */
+
+.dc {
+  display: inline-block;
+  text-align: center;
+  opacity: 0;
+}
+
+.dc.is-scr {
+  opacity: 0.62;
+  color: var(--gold-300);
+}
+
+.dc.is-set {
+  opacity: 1;
+  animation: dc-set 700ms var(--ease-out) both;
+}
+
+em .dc.is-scr {
+  color: #e0a08f;
+}
+
+em .dc.is-set {
+  animation-name: dc-set-alert;
+}
+
+@keyframes dc-set {
+  0% { color: #fff; text-shadow: 0 0 22px rgba(255, 236, 190, 0.9); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+
+@keyframes dc-set-alert {
+  0% { color: #ffd3c6; text-shadow: 0 0 26px rgba(224, 120, 95, 0.95); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+
+/* ---------- Scene 01: soft wipe of the mission line ---------- */
+
+html.cine-on .alert-panel__mission .ltr-line {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--wipe) * 100% - 14%), transparent calc(var(--wipe) * 100%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--wipe) * 100% - 14%), transparent calc(var(--wipe) * 100%));
+}
+
+html.cine-on .alert-panel.is-revealed .ltr-line {
+  animation: mission-wipe-a 1300ms cubic-bezier(0.5, 0, 0.2, 1) 2400ms both;
+}
+
+html.cine-on .alert-panel.is-revealed.cine-alt .ltr-line {
+  animation-name: mission-wipe-b;
+}
+
+@keyframes mission-wipe-a {
+  from { --wipe: -0.15; }
+  to { --wipe: 1.2; }
+}
+
+@keyframes mission-wipe-b {
+  from { --wipe: -0.15; }
+  to { --wipe: 1.2; }
+}
+
+/* ---------- Scene 02: evidence cards ---------- */
+
+/* Wipe in from the inline-start edge (right side in Persian).
+   Gated on html.cine-ready, which js/cinema.js sets itself: the cards must
+   never stay hidden if that script is missing. cinema.js adds .is-revealed
+   per card (staggered), because a clipped element reports no intersection
+   to the base IntersectionObserver. */
+html.cine-ready .evidence-card[data-reveal] {
+  clip-path: inset(-4px 0 -4px 100%);
+  transition:
+    opacity 760ms var(--ease-out),
+    transform 900ms var(--ease-out),
+    clip-path 1100ms cubic-bezier(0.7, 0, 0.2, 1),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+/* negative insets keep the card's drop shadow from being clipped */
+html.cine-ready .evidence-card[data-reveal].is-revealed {
+  clip-path: inset(-70px -70px -80px -70px);
+}
+
+html.js-anim.cine-ready .evidence-card[data-reveal] {
+  transition: clip-path 1100ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+/* cursor light inside a card */
+.evidence-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--spot-x, 50%) var(--spot-y, -40%),
+    rgba(231, 204, 160, 0.12),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.evidence-card:hover::before {
+  opacity: 1;
+}
+
+/* the verdict lands like a stamp */
+html.cine-ready .evidence-card--alert.is-revealed {
+  animation: verdict-hit 1200ms var(--ease-out) 950ms both;
+}
+
+@keyframes verdict-hit {
+  0% {
+    scale: 1.06;
+    box-shadow: 0 0 0 1px rgba(224, 120, 95, 0.9), 0 0 90px rgba(185, 106, 85, 0.55);
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ---------- Scene 03: the typewriter ---------- */
+
+.typewriter__text {
+  transition: color 900ms var(--ease-out), text-shadow 900ms var(--ease-out);
+}
+
+/* "hot ink": the line glows gold while it is being written, then cools */
+.typewriter.is-typing .typewriter__text {
+  color: #fff4dc;
+  text-shadow: 0 0 22px rgba(231, 204, 160, 0.5), 0 0 2px rgba(255, 240, 210, 0.45);
+}
+
+/* whole-line exit: words blur and lift away in a quick wave */
+.typewriter__word {
+  display: inline-block;
+  transition:
+    opacity 340ms cubic-bezier(0.5, 0, 0.75, 0),
+    filter 340ms cubic-bezier(0.5, 0, 0.75, 0),
+    transform 340ms cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+.typewriter__text.is-out .typewriter__word {
+  opacity: 0;
+  filter: blur(7px);
+  transform: translateY(-10px) scale(1.05);
+}
+
+.typewriter__text.is-reset .typewriter__word {
+  transition: none;
+}
+
+/* ---------- Scene 03: panel hit on every refusal ---------- */
+
+.protocol.is-hit {
+  animation: panel-hit 560ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.protocol.is-hit .protocol__ambient-ring {
+  animation: ring-flash 760ms var(--ease-out) both;
+}
+
+.protocol.is-hit .typewriter__text {
+  animation: glitch 420ms steps(2, end) both;
+}
+
+@keyframes panel-hit {
+  10% { translate: calc(-6px * var(--hit, 0.5)) 0; }
+  28% { translate: calc(5px * var(--hit, 0.5)) calc(1px * var(--hit, 0.5)); }
+  46% { translate: calc(-3px * var(--hit, 0.5)) 0; }
+  66% { translate: calc(2px * var(--hit, 0.5)) 0; }
+  100% { translate: 0 0; }
+}
+
+@keyframes ring-flash {
+  0% { opacity: 1; filter: brightness(2.2); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes glitch {
+  0% { text-shadow: -2px 0 rgba(255, 90, 70, 0.7), 2px 0 rgba(90, 200, 255, 0.5); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+
+/* the ring follows the cursor over the panel */
+.protocol__ambient-ring {
+  background: radial-gradient(
+    60% 50% at var(--spot-x, 50%) var(--spot-y, 0%),
+    rgba(231, 204, 160, 0.16),
+    transparent 70%
+  );
+}
+
+.protocol__meter.is-on {
+  animation: meter-ignite 700ms var(--ease-out) both;
+}
+
+@keyframes meter-ignite {
+  0% { transform: scaleY(3.2); background: #fff4dc; box-shadow: 0 0 22px rgba(255, 236, 190, 0.9); }
+  100% { transform: scaleY(1); }
+}
+
+/* the "yes" button beckons once the pressure builds */
+.protocol[data-mood="plea"] #choice-yes,
+.protocol[data-mood="wounded"] #choice-yes,
+.protocol[data-mood="drama"] #choice-yes {
+  animation: beckon 2.8s ease-in-out infinite;
+}
+
+@keyframes beckon {
+  0%, 100% { box-shadow: 0 14px 34px rgba(198, 164, 106, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+  50% { box-shadow: 0 16px 60px rgba(231, 204, 160, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+}
+
+/* ---------- Buttons: sheen, ripple, magnetic pull ---------- */
+
+.btn {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -60%;
+  width: 45%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn:hover::after {
+  animation: btn-sheen 900ms var(--ease-out);
+}
+
+@keyframes btn-sheen {
+  0% { opacity: 1; transform: skewX(-20deg) translateX(0); }
+  100% { opacity: 0; transform: skewX(-20deg) translateX(420%); }
+}
+
+.btn__ripple {
+  position: absolute;
+  z-index: -1;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 220, 0.9), rgba(231, 204, 160, 0.35) 55%, transparent 70%);
+  transform: scale(0);
+  pointer-events: none;
+  animation: btn-ripple 750ms var(--ease-out) forwards;
+}
+
+@keyframes btn-ripple {
+  to { transform: scale(var(--rs, 18)); opacity: 0; }
+}
+
+.choice {
+  translate: 0 0;
+  transition:
+    transform 520ms var(--ease-out),
+    translate 380ms var(--ease-out),
+    opacity 380ms var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+/* ---------- Success title ---------- */
+
+html.cine-on .experience[data-act="success"] .success-title {
+  text-shadow: 0 0 40px rgba(231, 204, 160, 0.35);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 640px) {
+  .cine__bar {
+    height: 50.5svh;
+  }
+}
+
+/* ---------- Reduced motion: none of the above moves ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .cine {
+    display: none !important;
+  }
+
+  html.cine-ready .evidence-card[data-reveal],
+  html.cine-ready .evidence-card[data-reveal].is-revealed {
+    clip-path: none !important;
+  }
+
+  html.cine-on .alert-panel__mission .ltr-line {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    animation: none !important;
+  }
+
+  html.cine-ready .evidence-card--alert.is-revealed,
+  .protocol.is-hit,
+  .protocol.is-hit .protocol__ambient-ring,
+  .protocol.is-hit .typewriter__text,
+  .protocol__meter.is-on,
+  .protocol[data-mood] #choice-yes,
+  .btn:hover::after,
+  .btn__ripple {
+    animation: none !important;
+  }
+
+  .typewriter__word {
+    transition: none !important;
+  }
+
+  .ambient::before {
+    display: none;
+  }
+}

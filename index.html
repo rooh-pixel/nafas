@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Operation: Un-Ghahr — مأموریت خروج از منطقه قهر</title>
+  <meta name="author" content="roohi_b.dev" />
+  <meta name="description" content="یک مأموریت کوچک برای وصل شدن دوباره: سیگنال قطع شد، یه عذرخواهی واقعی، یه نامه و یه سورپرایز." />
+  <meta name="theme-color" content="#090a0e" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Operation: Un-Ghahr" />
+  <meta property="og:description" content="SIGNAL LOST · MISSION: RECONNECT WITH NAFAS." />
+  <meta property="og:image" content="assets/instagram-profile.jpg" />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/scenes.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/ugh3d.css" />
+  <link rel="stylesheet" href="css/cinema.css" />
+  <link rel="stylesheet" href="css/grade.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+
+
+  <style>
+    /* ===== Finale (act 05): letter · reasons counter · hearts · music =====
+       Lives inside #scene-instagram so the four-scene contract (scroll-story,
+       app.js) stays untouched. Palette = project tokens + one soft rose. */
+    :root { --rose-300: #ecb4b0; --rose-glow: rgba(236, 180, 176, 0.22); }
+
+    /* The finale makes this scene taller than the viewport, so the 40% visibility
+       test behind .is-dimmed can never pass and would leave it stuck at 35% opacity. */
+    .scene--instagram.is-dimmed .scene__inner { opacity: 1; filter: none; }
+
+    .finale {
+      position: relative; isolation: isolate; width: 100%;
+      display: flex; flex-direction: column; align-items: center;
+      gap: var(--s-5); margin-top: var(--s-5);
+    }
+    .finale__glow {
+      position: absolute; z-index: -2; inset: -8% -10% auto; height: 70%;
+      background: radial-gradient(closest-side, var(--rose-glow), rgba(198,164,106,.10) 55%, transparent 75%);
+      filter: blur(8px); opacity: 0; transition: opacity 1.6s var(--ease-out);
+      pointer-events: none;
+    }
+    .finale.is-live .finale__glow { opacity: 1; animation: finale-breathe 5.5s ease-in-out infinite; }
+    @keyframes finale-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+
+    .finale__hearts { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+    .heart {
+      position: absolute; bottom: -2rem; left: var(--x, 50%);
+      font-size: var(--size, 1.1rem); line-height: 1; color: var(--rose-300);
+      opacity: 0; text-shadow: 0 0 14px var(--rose-glow);
+      animation: heart-up var(--dur, 6s) var(--ease-out) forwards;
+      will-change: transform, opacity;
+    }
+    .heart--gold { color: var(--gold-300); text-shadow: 0 0 14px var(--gold-glow); }
+    @keyframes heart-up {
+      0%   { transform: translate3d(0,0,0) scale(.6); opacity: 0; }
+      15%  { opacity: .9; }
+      100% { transform: translate3d(var(--dx, 0px), -62vh, 0) scale(1.15) rotate(var(--rot, 0deg)); opacity: 0; }
+    }
+
+    .letter, .reasons { width: 100%; max-width: 34rem; padding: var(--s-5) var(--s-5) var(--s-5); }
+    .letter { min-height: 17rem; cursor: default; }
+    .letter__tag {
+      margin: 0 0 var(--s-3); font-size: var(--fs-label); letter-spacing: .14em;
+      text-transform: uppercase; color: var(--gold-400); font-family: var(--font-mono);
+    }
+    .letter__text {
+      margin: 0; white-space: pre-line; font-size: clamp(1rem, .95rem + .45vw, 1.15rem);
+      line-height: 2.05; color: var(--ivory); text-wrap: pretty; min-height: 13.5rem;
+    }
+    .letter__caret {
+      display: inline-block; width: 2px; height: 1.1em; margin-inline-start: 2px;
+      vertical-align: -.18em; background: var(--gold-300); animation: finale-blink 1s steps(1) infinite;
+    }
+    .letter.is-done .letter__caret { display: none; }
+    @keyframes finale-blink { 50% { opacity: 0; } }
+    .letter__hint { margin: var(--s-3) 0 0; font-size: var(--fs-sm); color: var(--muted-dim); min-height: 1.4em; }
+
+    .reasons { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+    .reasons.is-on { opacity: 1; transform: none; }
+    .reasons__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-4); }
+    .reasons__title { font-weight: 800; font-size: var(--fs-lead); color: var(--ivory); }
+    .reasons__count {
+      font-size: clamp(2.4rem, 2rem + 3vw, 3.4rem); line-height: 1; font-weight: 900;
+      color: var(--gold-300); font-variant-numeric: tabular-nums; text-shadow: 0 0 28px var(--gold-glow);
+    }
+    .reasons__count.is-pop { animation: count-pop .5s var(--ease-out); }
+    @keyframes count-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+    .reasons__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+    .reasons__list li {
+      display: flex; align-items: center; gap: var(--s-3); padding: .6rem .9rem;
+      border: 1px solid var(--gold-line); border-radius: var(--r-md);
+      background: rgba(255,255,255,.025); color: var(--ivory-80); font-weight: 600;
+      opacity: 0; transform: translateX(14px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+    }
+    .reasons__list li::before { content: "♥"; color: var(--rose-300); font-size: .95em; }
+    .reasons__list li.is-on { opacity: 1; transform: none; }
+    .reasons__list li.is-top { border-color: rgba(236,180,176,.5); background: var(--rose-glow); color: var(--ivory); }
+    .reasons__more { margin: var(--s-4) 0 0; text-align: center; color: var(--muted); font-size: var(--fs-sm); opacity: 0; transition: opacity 1s; }
+    .reasons__more.is-on { opacity: 1; }
+
+    .finale__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); }
+    .finale__actions .btn[aria-pressed="true"] { border-color: var(--rose-300); color: var(--rose-300); }
+    .finale__actions .btn.is-nudge { animation: finale-nudge 1.8s ease-in-out 3; }
+    @keyframes finale-nudge { 50% { box-shadow: 0 0 0 6px var(--rose-glow); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .finale__glow, .finale__actions .btn.is-nudge { animation: none; }
+      .reasons, .reasons__list li, .reasons__more { transition: none; }
+      .finale__hearts { display: none; }
+    }
+  </style>
+
+  <script>
+    // Marks that scripting is on so CSS can hand reveal control to JS.
+    document.documentElement.classList.add('js');
+    // Cinematic curtain switch: set before first paint so the page never
+    // flashes uncovered. Skipped for reduced motion; CSS has a fail-safe.
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      document.documentElement.classList.add('cine-on');
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#experience-ui">پرش به محتوای اصلی</a>
+
+  <!-- =========================================================
+       Ambient layer: CSS lighting + dust.
+       Claude replaces/augments this with the Three.js canvas
+       (#three-canvas) in Phase 01. DOM must never depend on it.
+       ========================================================= -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__grade"></div>
+    <div class="ambient__dust"></div>
+  </div>
+
+  <!-- Three.js layer (Phase 01). Decorative only; pointer-events: none.
+       Removed automatically if WebGL / Three.js is unavailable. -->
+  <div class="ugh3d-layer" aria-hidden="true">
+    <canvas id="three-canvas" class="ugh3d-canvas"></canvas>
+  </div>
+
+  <main id="experience-root" class="experience" data-act="intro">
+    <!-- ============ SCENE 01 — SYSTEM ALERT ============ -->
+    <section
+      class="scene scene--intro"
+      id="scene-intro"
+      data-scene="intro"
+      aria-labelledby="intro-title"
+    >
+      <div class="scene__inner">
+        <p class="sys-indicator" data-reveal="fade" style="--reveal-delay: 500ms">
+          <span class="sys-indicator__dot" aria-hidden="true"></span>
+          <span>signal lost · پرده ۱</span>
+        </p>
+
+        <article class="alert-panel glass" data-reveal="scale" style="--reveal-delay: 750ms">
+          <p class="alert-panel__kicker" dir="ltr" data-decode data-decode-delay="850">SYSTEM ALERT</p>
+
+          <h1 class="alert-panel__title" id="intro-title" dir="ltr" lang="en" data-decode data-decode-delay="1050">
+            SIGNAL <em>LOST.</em>
+          </h1>
+
+          <p class="alert-panel__mission">
+            <b dir="ltr">MISSION</b>
+            <span class="ltr-line" dir="ltr" lang="en">RECONNECT WITH NAFAS.</span>
+          </p>
+
+          <a class="alert-panel__scroll" href="#scene-evidence" data-scroll-to="evidence">
+            بذار توضیح بدم
+            <span aria-hidden="true">↓</span>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 02 — THE CRIME ============ -->
+    <section
+      class="scene scene--evidence"
+      id="scene-evidence"
+      data-scene="evidence"
+      aria-labelledby="evidence-title"
+    >
+      <div class="scene__inner">
+        <header class="evidence-head" data-reveal="fade">
+          <p class="act-label" data-decode>پرده ۲ · interrogation</p>
+          <h2 class="evidence-head__title" id="evidence-title">بازجویی از خودم</h2>
+          <p class="evidence-head__sub">
+            متهم: من. بازپرس: باز هم من. قاضی: دلم. (جلسه‌ی خیلی کوتاهیه، قول می‌دم 😅)
+          </p>
+        </header>
+
+        <ol class="evidence-grid" aria-label="مدارک پرونده">
+          <li class="evidence-card" data-reveal style="--reveal-delay: 0ms">
+            <div class="evidence-card__meta">
+              <span class="evidence-card__index" aria-hidden="true">01</span>
+              <span>question · 01</span>
+            </div>
+            <p class="evidence-card__quote">«چرا دیشب یهو سرد شدی؟»</p>
+          </li>
+
+          <li class="evidence-card" data-reveal style="--reveal-delay: 140ms">
+            <div class="evidence-card__meta">
+              <span class="evidence-card__index" aria-hidden="true">02</span>
+              <span>answer · 02</span>
+            </div>
+            <p class="evidence-card__quote">«دیدم داری به خودت صدمه می‌زنی و دلم ریخت. انقد نمی‌خوام از دستت بدم که فکرشم عصبیم می‌کنه.»</p>
+          </li>
+
+          <li class="evidence-card evidence-card--alert" data-reveal style="--reveal-delay: 280ms">
+            <div class="evidence-card__meta">
+              <span class="evidence-card__index" aria-hidden="true">03</span>
+              <span>verdict · 03</span>
+            </div>
+            <p class="evidence-card__quote">«حکم: سرد شدن راهش نبود. مقصر منم.»</p>
+          </li>
+        </ol>
+
+        <p class="error-banner" dir="ltr" lang="en" data-reveal data-decode role="status">
+          ERROR 404: EXCUSE NOT FOUND.
+        </p>
+
+        <a class="btn btn--ghost" href="#scene-forgiveness" data-scroll-to="forgiveness" data-reveal="fade">
+          برم اعتراف کنم
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 03 — THE FORGIVENESS PROTOCOL ============ -->
+    <section
+      class="scene scene--forgiveness"
+      id="scene-forgiveness"
+      data-scene="forgiveness"
+      aria-labelledby="protocol-title"
+    >
+      <div class="scene__inner">
+        <p class="act-label" data-reveal="fade" data-decode>پرده ۳ و ۴ · اعتراف و پیشنهاد</p>
+
+        <article
+          class="protocol glass"
+          id="experience-ui"
+          data-mood="neutral"
+          data-state="intro"
+          aria-labelledby="protocol-title"
+        >
+          <span class="protocol__ambient-ring" aria-hidden="true"></span>
+
+          <h2 class="visually-hidden" id="protocol-title">اعتراف و پیشنهاد</h2>
+
+          <div class="protocol__head" dir="ltr">
+            <span>reconnect protocol</span>
+            <span aria-hidden="true">·</span>
+            <span class="protocol__step" id="protocol-step" aria-hidden="true">00 / 05</span>
+          </div>
+
+          <div class="protocol__meters" id="protocol-meters" aria-hidden="true">
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+          </div>
+
+          <!-- Reserved-height text area: the typewriter never shifts layout -->
+          <div class="typewriter" id="typewriter" style="--tw-lines: 4" role="status" aria-live="polite">
+            <p class="typewriter__text" id="typewriter-text"></p><span class="typewriter__caret" aria-hidden="true"></span>
+          </div>
+
+          <div class="choices" role="group" aria-label="انتخاب شما">
+            <button class="btn btn--primary choice" id="choice-yes" type="button">
+              آره، آشتی 💛
+            </button>
+            <button class="btn btn--ghost choice" id="choice-no" type="button">
+              هنوز نه
+            </button>
+          </div>
+
+          <p class="protocol__hint" id="protocol-hint" aria-live="polite"></p>
+
+          <!-- Escape hatch: only shown after the fifth rejection -->
+          <div class="protocol__escape" id="protocol-escape" hidden>
+            <p>عجله‌ای نیست. هر وقت دلت خواست جواب بده؛ من همین‌جام. 💛</p>
+            <div class="success-actions">
+              <a class="btn btn--primary" href="#scene-instagram" data-scroll-to="instagram" data-skip-forgiveness>
+                ادامه‌ی ماجرا رو ببین
+              </a>
+              <button class="btn btn--quiet" id="choice-restart" type="button">
+                از اول
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 04 — MISSION ACCOMPLISHED + INSTAGRAM ============ -->
+    <section
+      class="scene scene--instagram"
+      id="scene-instagram"
+      data-scene="instagram"
+      aria-labelledby="success-title"
+    >
+      <div class="scene__inner">
+        <p class="success-badge" data-reveal="fade" aria-hidden="true" dir="ltr" data-decode>signal restored</p>
+
+        <h2 class="success-title" id="success-title" data-reveal dir="ltr" lang="en" data-decode>SIGNAL RESTORED.</h2>
+
+        <p class="success-sub" data-reveal>
+          سیگنال وصل شد. این بار دیگه قطع نمی‌شه، قول. 💛
+        </p>
+
+        <!-- ============ ACT 05 — THE SURPRISE ============ -->
+        <section class="finale" id="finale" aria-labelledby="finale-title">
+          <div class="finale__glow" aria-hidden="true"></div>
+          <div class="finale__hearts" id="finale-hearts" aria-hidden="true"></div>
+
+          <h3 class="visually-hidden" id="finale-title">نامه‌ی کوچک و دلایل دوست داشتن</h3>
+          <p class="act-label" dir="ltr">پرده ۵ · the surprise</p>
+
+          <article class="letter glass" id="letter">
+            <p class="letter__tag" dir="ltr">a tiny letter · for nafas</p>
+            <p class="letter__sr visually-hidden" id="letter-sr"></p>
+            <p class="letter__text" id="letter-text" aria-hidden="true"></p>
+            <span class="letter__caret" aria-hidden="true"></span>
+            <p class="letter__hint" id="letter-hint">برای رد کردن تایپ، یه بار بزن رو نامه.</p>
+          </article>
+
+          <template id="letter-tpl">نفس جان،
+دیشب سرد شدم و این اشتباه من بود. بهونه‌ای ندارم، فقط می‌گم ببخشید.
+وقتی دیدم به خودت صدمه می‌زنی دلم ریخت، و به جای اینکه بمونم و بغلت کنم، ساکت شدم.
+قول می‌دم دفعه‌ی بعد که ترسیدم، قطع نکنم؛ همون لحظه بگم «دلم ریخت» و کنارت بمونم.
+دلت که گرفت هم اول بیا سراغ من، بغلم همیشه بازه.
+تو خوشگلی، مهربونی، کنارت حس امنیت دارم، و بهترین قسمتش اینه که تو هم منو دوست داری.
+(و آره، می‌دونم، تو آخرش منو حامله می‌کنی 🤰😂)
+مال تو، پسر بدِ خودت 💛</template>
+
+          <article class="reasons glass" id="reasons" aria-labelledby="reasons-title">
+            <div class="reasons__top">
+              <span class="reasons__title" id="reasons-title">دلایلی که دوستت دارم</span>
+              <b class="reasons__count" id="reasons-count" dir="ltr" aria-live="polite">۰۰</b>
+            </div>
+            <ul class="reasons__list" id="reasons-list">
+              <li>خوشگلی</li>
+              <li>مهربونی</li>
+              <li>کنارت حس امنیت دارم</li>
+              <li>متواضعی</li>
+              <li>همیشه صادقی</li>
+              <li class="is-top">و مهم‌تر از همه: تو هم منو دوست داری</li>
+            </ul>
+            <p class="reasons__more" id="reasons-more">…و بقیه‌اش رو حضوری می‌گم 😌</p>
+          </article>
+
+          <div class="finale__actions">
+            <button class="btn btn--quiet" id="music-btn" type="button" aria-pressed="false">🎧 موزیک ملایم</button>
+            <button class="btn btn--ghost" id="heart-btn" type="button">💛 یه دل دیگه</button>
+          </div>
+        </section>
+
+        <div class="invite">
+          <p class="invite__text" data-reveal>
+            پیج اینستای منه؛ فالو کنی، رسماً VIP لیست حامی‌هام می‌شی 😎
+          </p>
+
+          <div class="phone-stage" data-reveal="scale">
+            <a
+              class="phone"
+              id="phone-link"
+              href="https://www.instagram.com/roohi_b.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="باز کردن پیج اینستاگرام roohi_b.dev در تب جدید"
+            >
+              <span class="phone__screen">
+                <span class="phone__island" aria-hidden="true"></span>
+                <img
+                  class="phone__shot"
+                  src="assets/instagram-profile.jpg"
+                  alt="تصویر واقعی صفحه اینستاگرام roohi_b.dev"
+                  width="1080"
+                  height="1960"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="phone__glare" aria-hidden="true"></span>
+                <span class="phone__badge" aria-hidden="true">@roohi_b.dev</span>
+              </span>
+            </a>
+          </div>
+
+          <!-- Shown instead of the 3D-ish device when motion is reduced -->
+          <div class="phone-fallback" id="phone-fallback" hidden>
+            <img
+              src="assets/instagram-profile.jpg"
+              alt="تصویر واقعی صفحه اینستاگرام roohi_b.dev"
+              width="1080"
+              height="1960"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div class="invite__actions" data-reveal>
+            <a
+              class="btn btn--primary"
+              id="profile-link"
+              href="https://www.instagram.com/roohi_b.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              بریم پیج
+            </a>
+            <span class="invite__handle" dir="ltr">instagram.com/roohi_b.dev</span>
+          </div>
+
+          <p class="success-sub" data-reveal>
+            فالو اختیاریه، ولی بوس نه 😌
+          </p>
+        </div>
+
+        <div class="success-actions" data-reveal="fade">
+          <a class="btn btn--quiet" href="#scene-intro" id="replay-link">یه بار دیگه از اول 😌</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="site-footer__line">
+      <span>برای نفسِ من 💛</span>
+      <a href="https://www.instagram.com/roohi_b.dev/" target="_blank" rel="noopener noreferrer" dir="ltr">
+        @roohi_b.dev
+      </a>
+      <span aria-hidden="true">·</span>
+      <span dir="ltr">Operation: Un-Ghahr</span>
+    </p>
+  </footer>
+
+  <!-- Gold burst layer (populated by js/burst.js) -->
+  <div class="burst" id="burst-layer" aria-hidden="true"></div>
+
+  <!-- Cinematic layer (js/cinema.js, css/cinema.css): letterbox curtain,
+       success flash and anamorphic flare. Decorative, never interactive. -->
+  <div class="cine" aria-hidden="true">
+    <span class="cine__bar cine__bar--top"></span>
+    <span class="cine__bar cine__bar--bottom"></span>
+    <span class="cine__flash"></span>
+    <span class="cine__flare"></span>
+  </div>
+
+  <!-- =========================================================
+       Scripts — all deferred, none blocking.
+       GSAP is pinned and optional: if the CDN is unreachable the
+       site falls back to CSS-driven reveals (js/dom-animations.js).
+       ========================================================= -->
+  <script defer src="js/event-bus.js"></script>
+  <script defer src="js/typewriter.js"></script>
+  <script defer src="js/burst.js"></script>
+  <script defer src="js/experience-state.js"></script>
+  <script defer src="js/dom-animations.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/cinema.js"></script>
+  <script defer src="js/grade.js"></script>
+  <script defer src="js/mobile.js"></script>
+
+  <script>
+    /* Act 05 — letter (typed), reasons counter, hearts, optional music.
+       Self-contained: no dependency on the state machine or the 3D layer. */
+    (function () {
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      var finale = $("finale"), letter = $("letter"), textEl = $("letter-text"), srEl = $("letter-sr");
+      var tpl = $("letter-tpl"), hint = $("letter-hint"), reasons = $("reasons");
+      var list = $("reasons-list"), count = $("reasons-count"), more = $("reasons-more");
+      var hearts = $("finale-hearts"), musicBtn = $("music-btn"), heartBtn = $("heart-btn");
+      if (!finale || !tpl) return;
+
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var FA = "۰۱۲۳۴۵۶۷۸۹";
+      function fa(n) { return String(n).padStart(2, "0").replace(/\d/g, function (d) { return FA[d]; }); }
+
+      var LETTER = tpl.content.textContent.replace(/^\s+|\s+$/g, "");
+      var chars = Array.from(LETTER);
+      var items = Array.prototype.slice.call(list.children);
+      var token = 0, started = false, timers = [];
+
+      function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+      function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+      /* ---------------- hearts ---------------- */
+      function heart(opts) {
+        if (reduce || !hearts || hearts.childElementCount > 26) return;
+        var h = document.createElement("span");
+        var o = opts || {};
+        h.className = "heart" + (Math.random() < 0.3 ? " heart--gold" : "");
+        h.textContent = "♥";
+        h.style.setProperty("--x", (o.x != null ? o.x : 6 + Math.random() * 88) + "%");
+        h.style.setProperty("--size", (0.8 + Math.random() * 1.2).toFixed(2) + "rem");
+        h.style.setProperty("--dur", (5 + Math.random() * 3.5).toFixed(1) + "s");
+        h.style.setProperty("--dx", (Math.random() * 90 - 45).toFixed(0) + "px");
+        h.style.setProperty("--rot", (Math.random() * 50 - 25).toFixed(0) + "deg");
+        h.addEventListener("animationend", function () { h.remove(); });
+        hearts.appendChild(h);
+      }
+      function heartBurst(n, centerX) {
+        for (var i = 0; i < n; i++) {
+          (function (i) { later(function () { heart({ x: centerX != null ? centerX + (Math.random() * 30 - 15) : null }); }, i * 90); })(i);
+        }
+      }
+      var drift = null;
+      function startDrift() {
+        if (reduce || drift) return;
+        drift = setInterval(function () { if (!document.hidden) heart(); }, 1400);
+      }
+      function stopDrift() { clearInterval(drift); drift = null; }
+
+      /* ---------------- reasons ---------------- */
+      function runReasons(myToken) {
+        reasons.classList.add("is-on");
+        var i = 0;
+        (function next() {
+          if (myToken !== token) return;
+          if (i >= items.length) {
+            more.classList.add("is-on");
+            heartBurst(14);
+            musicBtn.classList.add("is-nudge");
+            return;
+          }
+          items[i].classList.add("is-on");
+          count.textContent = fa(i + 1);
+          count.classList.remove("is-pop"); void count.offsetWidth; count.classList.add("is-pop");
+          heartBurst(i === items.length - 1 ? 8 : 2);
+          i++;
+          later(next, reduce ? 0 : 950);
+        })();
+      }
+
+      /* ---------------- letter ---------------- */
+      function finishLetter(myToken) {
+        if (myToken !== token) return;
+        textEl.textContent = LETTER;
+        letter.classList.add("is-done");
+        hint.textContent = "";
+        heartBurst(10, 50);
+        later(function () { runReasons(myToken); }, reduce ? 0 : 900);
+      }
+      function typeLetter(myToken) {
+        var i = 0;
+        srEl.textContent = LETTER;
+        (function step() {
+          if (myToken !== token) return;
+          if (i >= chars.length) return finishLetter(myToken);
+          textEl.textContent += chars[i++];
+          var c = chars[i - 1];
+          var pause = c === "\n" ? 420 : /[.،؛!؟]/.test(c) ? 190 : 34;
+          later(step, pause);
+        })();
+      }
+
+      function start() {
+        if (started) return;
+        started = true;
+        var myToken = ++token;
+        finale.classList.add("is-live");
+        startDrift();
+        if (reduce) { srEl.textContent = LETTER; finishLetter(myToken); return; }
+        later(function () { typeLetter(myToken); }, 700);
+      }
+
+      function resetFinale() {
+        token++; started = false; clearTimers(); stopDrift();
+        textEl.textContent = ""; srEl.textContent = "";
+        letter.classList.remove("is-done");
+        hint.textContent = "برای رد کردن تایپ، یه بار بزن رو نامه.";
+        reasons.classList.remove("is-on"); more.classList.remove("is-on");
+        items.forEach(function (li) { li.classList.remove("is-on"); });
+        count.textContent = fa(0);
+        musicBtn.classList.remove("is-nudge");
+        finale.classList.remove("is-live");
+        if (hearts) hearts.textContent = "";
+        music.stop();
+      }
+
+      // Tap the letter to skip the typing.
+      letter.addEventListener("click", function () {
+        if (!started || letter.classList.contains("is-done")) return;
+        clearTimers();
+        var myToken = ++token;
+        srEl.textContent = LETTER;
+        finishLetter(myToken);
+      });
+
+      heartBtn.addEventListener("click", function () {
+        var r = heartBtn.getBoundingClientRect(), host = hearts.getBoundingClientRect();
+        var x = host.width ? ((r.left + r.width / 2 - host.left) / host.width) * 100 : 50;
+        heartBurst(reduce ? 0 : 12, Math.max(8, Math.min(92, x)));
+      });
+
+      /* ---------------- soft music (WebAudio, optional, off by default) ---------------- */
+      var music = (function () {
+        var ctx = null, master = null, delay = null, timer = null, on = false, step = 0, next = 0;
+        var SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+        var SEQ = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 6, 5, 4, 2, 3];
+        var CHORDS = [[130.81, 196.0, 329.63], [110.0, 164.81, 261.63], [87.31, 130.81, 220.0], [98.0, 146.83, 246.94]];
+        function env(g, t, peak, dur) {
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        }
+        function pluck(f, t) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.value = f; env(g, t, 0.07, 1.7);
+          o.connect(g); g.connect(master); g.connect(delay); o.start(t); o.stop(t + 1.8);
+        }
+        function pad(freqs, t) {
+          freqs.forEach(function (f) {
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "sine"; o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.025, t + 1.6);
+            g.gain.linearRampToValueAtTime(0.0001, t + 3.6);
+            o.connect(g); g.connect(master); o.start(t); o.stop(t + 3.7);
+          });
+        }
+        function schedule() {
+          while (next < ctx.currentTime + 0.5) {
+            pluck(SCALE[SEQ[step % SEQ.length]], next);
+            if (step % 8 === 0) pad(CHORDS[(step / 8) % CHORDS.length | 0], next);
+            next += 0.46; step++;
+          }
+        }
+        function build() {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+          delay = ctx.createDelay(1); delay.delayTime.value = 0.34;
+          var fb = ctx.createGain(); fb.gain.value = 0.38;
+          var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200;
+          delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(master);
+          return true;
+        }
+        function start() {
+          if (!ctx && !build()) return false;
+          ctx.resume();
+          on = true; next = ctx.currentTime + 0.1;
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 2.2);
+          clearInterval(timer); timer = setInterval(schedule, 160);
+          return true;
+        }
+        function stop() {
+          if (!ctx || !on) { on = false; return; }
+          on = false; clearInterval(timer);
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8);
+          setTimeout(function () { if (!on && ctx) ctx.suspend(); }, 900);
+        }
+        document.addEventListener("visibilitychange", function () {
+          if (!ctx || !on) return;
+          if (document.hidden) ctx.suspend(); else ctx.resume();
+        });
+        return { start: start, stop: stop, isOn: function () { return on; } };
+      })();
+
+      musicBtn.addEventListener("click", function () {
+        musicBtn.classList.remove("is-nudge");
+        if (music.isOn()) {
+          music.stop();
+          musicBtn.setAttribute("aria-pressed", "false");
+          musicBtn.textContent = "🎧 موزیک ملایم";
+        } else if (music.start()) {
+          musicBtn.setAttribute("aria-pressed", "true");
+          musicBtn.textContent = "🔇 قطعش کن";
+        } else {
+          musicBtn.hidden = true; // no WebAudio: the page works fine without it
+        }
+      });
+      // sync the label if replay stops the music
+      var origStop = music.stop;
+      music.stop = function () {
+        origStop();
+        musicBtn.setAttribute("aria-pressed", "false");
+        musicBtn.textContent = "🎧 موزیک ملایم";
+      };
+
+      /* ---------------- triggers ---------------- */
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.2) start(); });
+        }, { threshold: [0.2] }).observe(letter);
+      } else {
+        start();
+      }
+
+      var replay = $("replay-link");
+      if (replay) replay.addEventListener("click", resetFinale);
+      var restart = $("choice-restart");
+      if (restart) restart.addEventListener("click", resetFinale);
+    })();
+  </script>
+
+  <!-- 3D layer: ES module, loads Three.js (pinned, see js/three/three-import.js)
+       after page load. The experience never depends on it. -->
+  <script type="module" src="js/three/index.js"></script>
+</body>
+</html>
